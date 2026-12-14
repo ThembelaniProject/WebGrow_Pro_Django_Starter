@@ -1,1 +1,10 @@
-{% extends "base.html" %}{% block content %}<div class="top"><div><h1>Business leads</h1><p class="muted">Find, qualify and manage businesses that need websites.</p></div><a class="btn" href="/leads/add/">+ Add lead</a></div><div class="card"><form method="get"><input name="q" value="{{q}}" placeholder="Search business name"><button class="btn" style="margin-top:10px">Search</button></form><table><tr><th>Business</th><th>Category</th><th>Location</th><th>Followers</th><th>Score</th><th>Stage</th></tr>{% for l in leads %}<tr><td><a href="/leads/{{l.id}}/">{{l.name}}</a></td><td>{{l.business_type}}</td><td>{{l.location}}</td><td>{{l.followers}}</td><td>{{l.score}}/100</td><td>{{l.get_stage_display}}</td></tr>{% empty %}<tr><td colspan="6">No leads found.</td></tr>{% endfor %}</table></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Lead discovery · SiteScout{% endblock %}
+{% block breadcrumb %}Lead discovery{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">WORKSPACE / LEAD DISCOVERY</div><h1>Business opportunities</h1><p>Find, qualify and manage businesses that could benefit from a professional website.</p></div><a class="btn" href="/leads/add/">+ Add a lead</a></div>
+<section class="card"><form method="get"><div class="field"><label for="lead-search">Search your leads</label><div class="btnrow"><input id="lead-search" name="q" value="{{q}}" placeholder="Search business name..." style="max-width:420px"><button class="btn">Search leads</button>{% if q %}<a class="btn secondary" href="/leads/">Clear</a>{% endif %}</div></div></form>
+<div class="table-wrap"><table><thead><tr><th>Business</th><th>Category</th><th>Location</th><th>Followers</th><th>Score</th><th>Stage</th></tr></thead><tbody>
+{% for l in leads %}<tr><td><a href="/leads/{{l.id}}/">{{l.name}}</a></td><td>{{l.business_type|default:"—"}}</td><td>{{l.location|default:"—"}}</td><td>{{l.followers|default:"Not available"}}</td><td>{{l.score}} / 100</td><td><span class="pill neutral">{{l.get_stage_display}}</span></td></tr>{% empty %}<tr><td colspan="6" class="empty">No leads found. Try a different search or add a business.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
