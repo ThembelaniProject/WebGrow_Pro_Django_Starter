@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Business scanner · SiteScout{% endblock %}
+{% block breadcrumb %}Business scanner{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">LOCAL BUSINESS DISCOVERY</div><h1>Find businesses without a listed website</h1><p>Search Google Places by business type and area. Results are fetched live and are not automatically added to your CRM.</p></div>
+  <a class="btn secondary" href="/leads/">View CRM leads ↗</a>
+</div>
+<section class="card">
+  <h2>Scan an area</h2>
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid two">
+      <div class="field"><label for="category">Business category</label><input id="category" name="category" value="{{ category|default:'Restaurants and shisanyamas' }}" placeholder="e.g. photographers, salons, mechanics" required></div>
+      <div class="field"><label for="location">Town, suburb or city</label><input id="location" name="location" value="{{ location|default:'Durban, KwaZulu-Natal, South Africa' }}" placeholder="e.g. Mayville, Durban" required></div>
+    </div>
+    <div class="btnrow"><button class="btn" type="submit">⌕ Scan Google Places</button><span class="footer-note">Up to 20 live results per scan. Google API usage may incur charges.</span></div>
+  </form>
+</section>
+{% if error %}<div class="card"><div class="notice" style="background:#fff0ed;color:#9b3527">{{ error }}</div><p class="footer-note">Check that Places API (New) is enabled, billing is configured and GOOGLE_MAPS_API_KEY is set on the server.</p></div>{% endif %}
+{% if scanned %}
+<section class="card">
+  <div class="top" style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><h2>Potential website opportunities</h2><p class="muted" style="font-size:11px;margin:0">Showing businesses with no website URL listed on their Google profile.</p></div><span class="pill">{{ matches|length }} potential matches</span></div>
+  <div class="summary-line"><span>Businesses returned by Google</span><strong>{{ scanned_count }}</strong></div>
+  <div class="summary-line"><span>No website listed</span><strong>{{ matches|length }}</strong></div>
+  <div class="table-wrap"><table><thead><tr><th>Business</th><th>Address</th><th>Phone</th><th>Rating</th><th>Website status</th><th>Google profile</th></tr></thead><tbody>
+  {% for place in matches %}
+  <tr><td><strong>{{ place.name }}</strong></td><td>{{ place.address|default:"Not provided" }}</td><td>{{ place.phone|default:"Not provided" }}</td><td>{% if place.rating %}★ {{ place.rating }}{% else %}—{% endif %}</td><td><span class="pill neutral">No website listed</span></td><td>{% if place.maps_url %}<a href="{{ place.maps_url }}" target="_blank" rel="noopener noreferrer">Open Google Maps ↗</a>{% else %}—{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="empty">No matches without a listed website were returned. Try another category or nearby area.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="notice" style="margin-top:14px">Before creating a CRM lead, independently verify the business's contact details and whether it has a website. A missing Google website field does not prove the business has no website.</div>
+</section>
+{% endif %}
+<section class="card">
+  <h2>How results are handled</h2>
+  <div class="activity">
+    <div class="activity-item"><small>01 · SEARCH</small><strong>Live Google Places lookup</strong><p>Search results are retrieved when you submit the form.</p></div>
+    <div class="activity-item"><small>02 · FILTER</small><strong>Missing website field</strong><p>We flag profiles that do not return a website URL.</p></div>
+    <div class="activity-item"><small>03 · QUALIFY</small><strong>Human verification</strong><p>Verify the business independently before entering it into your CRM or contacting it.</p></div>
+  </div>
+  <p class="footer-note" style="margin-top:14px">Google Maps attribution: Google Maps. This scanner does not scrape Google Maps pages, send messages, or permanently store Google Places business content. Review Google's current Places API policies and your POPIA/direct-marketing obligations before using results for outreach.</p>
+</section>
+{% endblock %}
